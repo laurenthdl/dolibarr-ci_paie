@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Class PharmaPaieTest
  */
-class PharmaPaieTest extends TestCase
+class CiPaieTest extends TestCase
 {
     protected $db;
     protected $user;
@@ -24,17 +24,17 @@ class PharmaPaieTest extends TestCase
             $conf = new stdClass();
             $conf->global = new stdClass();
         }
-        if (!isset($conf->global->PHARMACIE_PAIE_CNPS_EMPLOYEE_RATE)) {
-            $conf->global->PHARMACIE_PAIE_CNPS_EMPLOYEE_RATE = 6.3;
+        if (!isset($conf->global->CI_PAIE_CNPS_EMPLOYEE_RATE)) {
+            $conf->global->CI_PAIE_CNPS_EMPLOYEE_RATE = 6.3;
         }
-        if (!isset($conf->global->PHARMACIE_PAIE_CNPS_EMPLOYER_RATE_MIN)) {
-            $conf->global->PHARMACIE_PAIE_CNPS_EMPLOYER_RATE_MIN = 16.5;
+        if (!isset($conf->global->CI_PAIE_CNPS_EMPLOYER_RATE_MIN)) {
+            $conf->global->CI_PAIE_CNPS_EMPLOYER_RATE_MIN = 16.5;
         }
-        if (!isset($conf->global->PHARMACIE_PAIE_CMU_AMOUNT)) {
-            $conf->global->PHARMACIE_PAIE_CMU_AMOUNT = 1000;
+        if (!isset($conf->global->CI_PAIE_CMU_AMOUNT)) {
+            $conf->global->CI_PAIE_CMU_AMOUNT = 1000;
         }
-        if (!isset($conf->global->PHARMACIE_PAIE_CMU_EMPLOYER_SHARE)) {
-            $conf->global->PHARMACIE_PAIE_CMU_EMPLOYER_SHARE = 50;
+        if (!isset($conf->global->CI_PAIE_CMU_EMPLOYER_SHARE)) {
+            $conf->global->CI_PAIE_CMU_EMPLOYER_SHARE = 50;
         }
 
         $this->db = new DoliDB();
@@ -45,7 +45,7 @@ class PharmaPaieTest extends TestCase
     {
         global $conf;
 
-        $this->fiche = new PharmaPaieFiche($this->db);
+        $this->fiche = new CiPaieFiche($this->db);
         $this->fiche->fk_user = 1;
         $this->fiche->month = 1;
         $this->fiche->year = 2024;
@@ -53,7 +53,7 @@ class PharmaPaieTest extends TestCase
         $this->fiche->date_debut = '2024-01-01';
         $this->fiche->date_fin = '2024-01-31';
 
-        $this->assertEquals(PharmaPaieFiche::STATUS_DRAFT, $this->fiche->status);
+        $this->assertEquals(CiPaieFiche::STATUS_DRAFT, $this->fiche->status);
         $this->assertEquals(500000, $this->fiche->salaire_base);
 
         $brut = $this->fiche->calculateBrut();
@@ -63,7 +63,7 @@ class PharmaPaieTest extends TestCase
     public function testCnpsCalculation()
     {
         global $conf;
-        $this->fiche = new PharmaPaieFiche($this->db);
+        $this->fiche = new CiPaieFiche($this->db);
         $this->fiche->salaire_base = 500000;
         $this->fiche->total_brut = 500000;
 
@@ -77,7 +77,7 @@ class PharmaPaieTest extends TestCase
 
     public function testItsProgressiveCalculation()
     {
-        $calculator = new PharmaPaieItsCalculator($this->db);
+        $calculator = new CiPaieItsCalculator($this->db);
 
         // ITS sur salaire brut direct (sans déduction CNPS dans ce test unitaire)
         // 500 000 FCFA : 0% sur 300k + 10% sur 200k = 20 000
@@ -91,7 +91,7 @@ class PharmaPaieTest extends TestCase
 
     public function testCmuCalculation()
     {
-        $this->fiche = new PharmaPaieFiche($this->db);
+        $this->fiche = new CiPaieFiche($this->db);
         $result = $this->fiche->calculateCmu();
 
         $this->assertEquals(500, $result['employee_share']);
@@ -102,7 +102,7 @@ class PharmaPaieTest extends TestCase
     public function testNetCalculation()
     {
         global $conf;
-        $this->fiche = new PharmaPaieFiche($this->db);
+        $this->fiche = new CiPaieFiche($this->db);
         $this->fiche->salaire_base = 500000;
         $this->fiche->total_brut = 500000;
 
@@ -120,41 +120,41 @@ class PharmaPaieTest extends TestCase
 
     public function testItsHigherSalary()
     {
-        $calculator = new PharmaPaieItsCalculator($this->db);
+        $calculator = new CiPaieItsCalculator($this->db);
         $its = $calculator->calculate(6000000);
         $this->assertGreaterThan(0, $its);
     }
 
     public function testBdcCreation()
     {
-        $bdc = new PharmaPaieBdc($this->db);
+        $bdc = new CiPaieBdc($this->db);
         $bdc->month = 1;
         $bdc->year = 2024;
 
         $this->assertEquals(1, $bdc->month);
         $this->assertEquals(2024, $bdc->year);
-        $this->assertEquals(PharmaPaieBdc::STATUS_DRAFT, $bdc->status);
+        $this->assertEquals(CiPaieBdc::STATUS_DRAFT, $bdc->status);
     }
 
     public function testAnnualItsCreation()
     {
-        $annual = new PharmaPaieAnnualIts($this->db);
+        $annual = new CiPaieAnnualIts($this->db);
         $annual->year = 2024;
 
         $this->assertEquals(2024, $annual->year);
-        $this->assertEquals(PharmaPaieAnnualIts::STATUS_DRAFT, $annual->status);
+        $this->assertEquals(CiPaieAnnualIts::STATUS_DRAFT, $annual->status);
     }
 
     public function testItsZeroIncome()
     {
-        $calculator = new PharmaPaieItsCalculator($this->db);
+        $calculator = new CiPaieItsCalculator($this->db);
         $its = $calculator->calculate(0);
         $this->assertEquals(0, $its);
     }
 
     public function testItsBracketBoundary()
     {
-        $calculator = new PharmaPaieItsCalculator($this->db);
+        $calculator = new CiPaieItsCalculator($this->db);
 
         // Exactly at bracket boundary 300000
         $its = $calculator->calculate(300000);
@@ -167,8 +167,8 @@ class PharmaPaieTest extends TestCase
 
     public function testStatusConstants()
     {
-        $this->assertEquals(0, PharmaPaieFiche::STATUS_DRAFT);
-        $this->assertEquals(1, PharmaPaieFiche::STATUS_VALIDATED);
-        $this->assertEquals(2, PharmaPaieFiche::STATUS_PAID);
+        $this->assertEquals(0, CiPaieFiche::STATUS_DRAFT);
+        $this->assertEquals(1, CiPaieFiche::STATUS_VALIDATED);
+        $this->assertEquals(2, CiPaieFiche::STATUS_PAID);
     }
 }

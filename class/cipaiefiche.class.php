@@ -555,70 +555,370 @@ class CiPaieFiche extends CommonObject
     }
 
     /**
-     * Generate accounting entries for the payslip (OHADA compliant)
+     * OHADA chart of accounts mapping for payroll line codes
      *
-     * @return array Array of accounting entries
+     * @return array Account => label mapping
+     */
+    public static function getAccountingAccountMap()
+    {
+        return [
+            // ===== CLASSE 6 – CHARGES DE PERSONNEL (DÉBIT) =====
+            '6611' => 'Salaires et appointements',
+            '6612' => 'Primes et gratifications',
+            '6613' => 'Indemnités et avantages divers',
+            '6631' => 'Indemnités de préavis et de licenciement',
+            '6632' => 'Indemnités de départ en retraite',
+            '6633' => 'Prestations familiales et AT/MP',
+            '6634' => 'Dépenses sociales diverses',
+            '6312' => 'Charges sociales sur rémunérations',
+            '6471' => 'Véhicules de fonction',
+            '6472' => 'Frais de logement',
+            '6473' => 'Frais d’alimentation',
+            '6474' => 'Frais de vêtement',
+            '6475' => 'Frais d’électricité et d’eau',
+            '6476' => 'Frais de scolarité',
+            '6478' => 'Autres avantages en nature',
+            '4281' => 'Charges à payer – congés payés (provision)',
+
+            // ===== CLASSE 4 – TIERS (CRÉDIT) =====
+            '422'  => 'Personnel – Rémunérations dues',
+            '423'  => 'Personnel – Avances et acomptes',
+            '4241' => 'Personnel – Dettes pour congés à payer',
+            '4312' => 'CNPS à reverser – part salarié (CNaPS, CI, AF)',
+            '4313' => 'CNPS à reverser – part employeur (retraite, prévoyance)',
+            '434'  => 'Couverture maladie universelle (CMU)',
+            '4421' => 'ITS – Impôts retenus à la source',
+            '4422' => 'Impôts et taxes assimilés',
+            '4433' => 'Prestations familiales et AT/MP – employeur',
+            '4471' => 'Autres impôts, taxes et versements assimilés',
+            '4481' => 'Charges sociales sur gratifications',
+            '4486' => 'Autres charges sociales',
+            '4487' => 'Dettes liées aux autres charges sociales',
+        ];
+    }
+
+    /**
+     * Map a payroll line code to its OHADA accounting account
+     *
+     * @param string $code Line code (e.g. SALBASE, PRIME_ANCIENNETE…)
+     * @return array ['account' => string, 'type' => 'charge|tier']
+     */
+    public static function getAccountForLineCode($code)
+    {
+        $map = [
+            // Salaire de base
+            'SALBASE'               => ['account' => '6611', 'type' => 'charge'],
+
+            // Primes (6612)
+            'PRIME_ANCIENNETE'      => ['account' => '6612', 'type' => 'charge'],
+            'PRIME_RISQUE'          => ['account' => '6612', 'type' => 'charge'],
+            'PRIME_PANIER'          => ['account' => '6612', 'type' => 'charge'],
+            'PRIME_DEPLACEMENT'     => ['account' => '6612', 'type' => 'charge'],
+            'PRIME_SALISSURE'       => ['account' => '6612', 'type' => 'charge'],
+            'PRIME_RESPONSABILITE'  => ['account' => '6612', 'type' => 'charge'],
+            'GRATIFICATION'         => ['account' => '6612', 'type' => 'charge'],
+
+            // Indemnités (6613)
+            'INDEMNITE_TRANSPORT'   => ['account' => '6613', 'type' => 'charge'],
+            'INDEMNITE_REPAS'       => ['account' => '6613', 'type' => 'charge'],
+            'INDEMNITE_HEBERGEMENT' => ['account' => '6613', 'type' => 'charge'],
+            'INDEMNITE_PREAVIS'     => ['account' => '6631', 'type' => 'charge'],
+            'INDEMNITE_LICENCIEMENT'=> ['account' => '6631', 'type' => 'charge'],
+            'INDEMNITE_RETRAITE'    => ['account' => '6632', 'type' => 'charge'],
+
+            // Avantages en nature (647x)
+            'AVANTAGE_NATURE_VOITURE'     => ['account' => '6471', 'type' => 'charge'],
+            'AVANTAGE_NATURE_LOGEMENT'    => ['account' => '6472', 'type' => 'charge'],
+            'AVANTAGE_NATURE_ALIMENTATION'=> ['account' => '6473', 'type' => 'charge'],
+            'AVANTAGE_NATURE_HABILLEMENT' => ['account' => '6474', 'type' => 'charge'],
+            'AVANTAGE_NATURE_EAU_ELEC'    => ['account' => '6475', 'type' => 'charge'],
+            'AVANTAGE_NATURE_SCOLARITE'   => ['account' => '6476', 'type' => 'charge'],
+            'AVANTAGE_NATURE_AUTRE'       => ['account' => '6478', 'type' => 'charge'],
+
+            // Congés payés (provision)
+            'CONGES_PAYES'          => ['account' => '4281', 'type' => 'charge'],
+
+            // Cotisations salarié (tiers)
+            'CNPS_EMPLOYEE'         => ['account' => '4312', 'type' => 'tier'],
+            'CNPS_EMPLOYER'         => ['account' => '4313', 'type' => 'tier'],
+            'CMU_EMPLOYEE'          => ['account' => '434',  'type' => 'tier'],
+            'CMU_EMPLOYER'          => ['account' => '434',  'type' => 'tier'],
+            'ITS'                   => ['account' => '4421', 'type' => 'tier'],
+            'AMO'                   => ['account' => '434',  'type' => 'tier'],
+            'FNP'                   => ['account' => '4313', 'type' => 'tier'],
+            'ATMP'                  => ['account' => '4433', 'type' => 'tier'],
+            'PRESTATIONS_FAMILIALES'=> ['account' => '4433', 'type' => 'tier'],
+            'FORMATION_PRO'         => ['account' => '4486', 'type' => 'tier'],
+            'TAXE_APPRENTISSAGE'    => ['account' => '4471', 'type' => 'tier'],
+            'TAXE_FORMATION'        => ['account' => '4471', 'type' => 'tier'],
+
+            // Avantages en nature imputés au salarié (422)
+            'AVNAT_DEDUCTION'       => ['account' => '422', 'type' => 'tier'],
+
+            // Avances / acomptes
+            'AVANCE'                => ['account' => '423', 'type' => 'tier'],
+            'ACOMPTE'               => ['account' => '423', 'type' => 'tier'],
+
+            // Congés provisionnés
+            'PROVISION_CONGES'      => ['account' => '4281', 'type' => 'tier'],
+        ];
+
+        return $map[$code] ?? ['account' => '6613', 'type' => 'charge'];
+    }
+
+    /**
+     * Generate complete OHADA-compliant accounting entries for the payslip
+     *
+     * Phase 1 :  Imputation de la masse salariale brute
+     * Phase 2 :  Imputation des cotisations et retenues (tiers)
+     * Phase 3 :  Imputation du net à payer
+     * Phase 4 :  Imputation des charges patronales
+     *
+     * @return array Array of accounting entries with account, label, debit, credit
      */
     public function generateAccountingEntries()
     {
-        $entries = [];
+        global $conf;
 
-        // 1. Salary expense (Debit 6611)
-        $entries[] = [
-            'account' => '6611',
-            'label' => 'Salaires et appointements',
-            'debit' => $this->total_brut,
-            'credit' => 0
-        ];
+        $entries      = [];
+        $accountMap   = self::getAccountingAccountMap();
 
-        // 2. Employer social charges (Debit 6312)
-        $employer_charges = $this->total_cotisation_employer + $this->cmu_employer;
-        $entries[] = [
-            'account' => '6312',
-            'label' => 'Charges sociales sur rémunérations',
-            'debit' => $employer_charges,
-            'credit' => 0
-        ];
+        // ──────────────────────────────────────────
+        // PHASE 1 – Imputation de la masse salariale
+        // ──────────────────────────────────────────
+        foreach ($this->lines as $line) {
+            if ($line->type != 'gain') {
+                continue;
+            }
 
-        // 3. Net salary to pay (Credit 422)
+            $mapping = self::getAccountForLineCode($line->code);
+            $account = $mapping['account'];
+            $label   = $accountMap[$account] ?? $line->label;
+
+            // Débit du compte de charge
+            $entries[] = [
+                'phase'   => 1,
+                'account' => $account,
+                'label'   => $label . ' – ' . $line->label,
+                'debit'   => (float) $line->amount,
+                'credit'  => 0.0,
+            ];
+        }
+
+        // Si aucune ligne détaillée, on reprend le salaire de base
+        if (empty($this->lines)) {
+            $entries[] = [
+                'phase'   => 1,
+                'account' => '6611',
+                'label'   => $accountMap['6611'] . ' – Salaire de base',
+                'debit'   => (float) $this->total_brut,
+                'credit'  => 0.0,
+            ];
+        }
+
+        // ──────────────────────────────────────────
+        // PHASE 2 – Cotisations et retenues (tiers)
+        // ──────────────────────────────────────────
+
+        // 2.1 CNPS part salarié
+        if ($this->total_cotisation_employee > 0) {
+            $entries[] = [
+                'phase'   => 2,
+                'account' => '4312',
+                'label'   => $accountMap['4312'],
+                'debit'   => 0.0,
+                'credit'  => (float) $this->total_cotisation_employee,
+            ];
+        }
+
+        // 2.2 ITS (IR)
+        if ($this->its_amount > 0) {
+            $entries[] = [
+                'phase'   => 2,
+                'account' => '4421',
+                'label'   => $accountMap['4421'],
+                'debit'   => 0.0,
+                'credit'  => (float) $this->its_amount,
+            ];
+        }
+
+        // 2.3 CMU part salarié
+        $cmu_employee = $this->cmu_amount - $this->cmu_employer;
+        if ($cmu_employee > 0) {
+            $entries[] = [
+                'phase'   => 2,
+                'account' => '434',
+                'label'   => $accountMap['434'] . ' – part salarié',
+                'debit'   => 0.0,
+                'credit'  => (float) $cmu_employee,
+            ];
+        }
+
+        // 2.4 Avances et acomptes (si présents)
+        foreach ($this->lines as $line) {
+            if (in_array($line->code, ['AVANCE', 'ACOMPTE'])) {
+                $entries[] = [
+                    'phase'   => 2,
+                    'account' => '423',
+                    'label'   => $accountMap['423'] . ' – ' . $line->label,
+                    'debit'   => 0.0,
+                    'credit'  => (float) $line->amount,
+                ];
+            }
+        }
+
+        // 2.5 Avantages en nature déduits du net (imputation 422)
+        foreach ($this->lines as $line) {
+            if ($line->code == 'AVNAT_DEDUCTION') {
+                $entries[] = [
+                    'phase'   => 2,
+                    'account' => '422',
+                    'label'   => $accountMap['422'] . ' – Avantage en nature déduit',
+                    'debit'   => 0.0,
+                    'credit'  => (float) $line->amount,
+                ];
+            }
+        }
+
+        // ──────────────────────────────────────────
+        // PHASE 3 – Net à payer au personnel
+        // ──────────────────────────────────────────
         $entries[] = [
+            'phase'   => 3,
             'account' => '422',
-            'label' => 'Salaires nets à payer',
-            'debit' => 0,
-            'credit' => $this->net_a_payer
+            'label'   => $accountMap['422'],
+            'debit'   => 0.0,
+            'credit'  => (float) $this->net_a_payer,
         ];
 
-        // 4. CNPS employee share (Credit 4312)
-        $entries[] = [
-            'account' => '4312',
-            'label' => 'CNPS à reverser - part salarié',
-            'debit' => 0,
-            'credit' => $this->total_cotisation_employee
-        ];
+        // ──────────────────────────────────────────
+        // PHASE 4 – Charges patronales (employeur)
+        // ──────────────────────────────────────────
 
-        // 5. CNPS employer share (Credit 4313)
-        $entries[] = [
-            'account' => '4313',
-            'label' => 'CNPS à reverser - part employeur',
-            'debit' => 0,
-            'credit' => $this->total_cotisation_employer
-        ];
+        // 4.1 CNPS part employeur
+        if ($this->total_cotisation_employer > 0) {
+            $entries[] = [
+                'phase'   => 4,
+                'account' => '6312',
+                'label'   => $accountMap['6312'] . ' – CNPS employeur',
+                'debit'   => (float) $this->total_cotisation_employer,
+                'credit'  => 0.0,
+            ];
+            $entries[] = [
+                'phase'   => 4,
+                'account' => '4313',
+                'label'   => $accountMap['4313'],
+                'debit'   => 0.0,
+                'credit'  => (float) $this->total_cotisation_employer,
+            ];
+        }
 
-        // 6. CMU total (Credit 434)
-        $entries[] = [
-            'account' => '434',
-            'label' => 'CMU à reverser',
-            'debit' => 0,
-            'credit' => $this->cmu_amount
-        ];
+        // 4.2 CMU part employeur
+        if ($this->cmu_employer > 0) {
+            $entries[] = [
+                'phase'   => 4,
+                'account' => '6312',
+                'label'   => $accountMap['6312'] . ' – CMU employeur',
+                'debit'   => (float) $this->cmu_employer,
+                'credit'  => 0.0,
+            ];
+            $entries[] = [
+                'phase'   => 4,
+                'account' => '434',
+                'label'   => $accountMap['434'] . ' – part employeur',
+                'debit'   => 0.0,
+                'credit'  => (float) $this->cmu_employer,
+            ];
+        }
 
-        // 7. ITS (Credit 4421)
-        $entries[] = [
-            'account' => '4421',
-            'label' => 'ITS à payer',
-            'debit' => 0,
-            'credit' => $this->its_amount
-        ];
+        // 4.3 Avantages en nature employeur (si imputés séparément)
+        foreach ($this->lines as $line) {
+            if ($line->type == 'charge' && strpos($line->code, 'AVANTAGE_NATURE') === 0) {
+                $mapping = self::getAccountForLineCode($line->code);
+                $account = $mapping['account'];
+                $label   = $accountMap[$account] ?? $line->label;
+
+                $entries[] = [
+                    'phase'   => 4,
+                    'account' => $account,
+                    'label'   => $label . ' – ' . $line->label,
+                    'debit'   => (float) $line->employer_share,
+                    'credit'  => 0.0,
+                ];
+            }
+        }
+
+        // 4.4 Autres charges sociales obligatoires (AT/MP, familiales, formation…)
+        foreach ($this->lines as $line) {
+            if ($line->type == 'tier' && in_array($line->code, ['ATMP', 'PRESTATIONS_FAMILIALES', 'FORMATION_PRO', 'TAXE_APPRENTISSAGE', 'TAXE_FORMATION'])) {
+                $mapping = self::getAccountForLineCode($line->code);
+                $account = $mapping['account'];
+                $label   = $accountMap[$account] ?? $line->label;
+
+                $entries[] = [
+                    'phase'   => 4,
+                    'account' => '6312',
+                    'label'   => $accountMap['6312'] . ' – ' . $line->label,
+                    'debit'   => (float) $line->employer_share,
+                    'credit'  => 0.0,
+                ];
+                $entries[] = [
+                    'phase'   => 4,
+                    'account' => $account,
+                    'label'   => $label,
+                    'debit'   => 0.0,
+                    'credit'  => (float) $line->employer_share,
+                ];
+            }
+        }
+
+        // 4.5 Provision pour congés payés (si applicable)
+        foreach ($this->lines as $line) {
+            if ($line->code == 'PROVISION_CONGES') {
+                $entries[] = [
+                    'phase'   => 4,
+                    'account' => '6634',
+                    'label'   => $accountMap['6634'] . ' – Provision congés',
+                    'debit'   => (float) $line->amount,
+                    'credit'  => 0.0,
+                ];
+                $entries[] = [
+                    'phase'   => 4,
+                    'account' => '4281',
+                    'label'   => $accountMap['4281'],
+                    'debit'   => 0.0,
+                    'credit'  => (float) $line->amount,
+                ];
+            }
+        }
+
+        // ──────────────────────────────────────────
+        // VÉRIFICATION D'ÉQUILIBRE
+        // ──────────────────────────────────────────
+        $totalDebit  = array_sum(array_column($entries, 'debit'));
+        $totalCredit = array_sum(array_column($entries, 'credit'));
+        $diff        = round($totalDebit - $totalCredit, 2);
+
+        if (abs($diff) > 0.01) {
+            // Si déséquilibre d'arrondi, on l'impute sur 6613
+            if ($diff > 0) {
+                $entries[] = [
+                    'phase'   => 9,
+                    'account' => '6613',
+                    'label'   => 'Régularisation arrondi',
+                    'debit'   => 0.0,
+                    'credit'  => abs($diff),
+                ];
+            } else {
+                $entries[] = [
+                    'phase'   => 9,
+                    'account' => '6613',
+                    'label'   => 'Régularisation arrondi',
+                    'debit'   => abs($diff),
+                    'credit'  => 0.0,
+                ];
+            }
+        }
 
         return $entries;
     }

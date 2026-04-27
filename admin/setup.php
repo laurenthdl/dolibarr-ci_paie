@@ -254,6 +254,76 @@ print '</form>';
 
 print dol_get_fiche_end();
 
+// ──────────────────────────────────────────
+// PROFILES DE PERSONNEL PHARMACIE
+// ──────────────────────────────────────────
+print load_fiche_titre($langs->trans("ProfilesSetup"), '', '');
+
+dol_include_once('/ci_paie/class/cipaieprofiles.class.php');
+$profiles = CiPaieProfiles::getProfiles();
+
+print '<table class="noborder centpercent">';
+print '<tr class="liste_titre">';
+print '<td>'.$langs->trans("Profile").'</td>';
+print '<td>'.$langs->trans("SuggestedSalary").'</td>';
+print '<td>'.$langs->trans("Lines").'</td>';
+print '</tr>';
+
+foreach ($profiles as $code => $label) {
+    $lines = CiPaieProfiles::getDefaultLinesForProfile($code);
+    $suggestedSalary = price(CiPaieProfiles::getSuggestedBaseSalary($code), 0, '', 1, -1, -1, 'XOF');
+
+    print '<tr class="oddeven">';
+    print '<td><strong>'.$label.'</strong><br><span class="opacitymedium">'.$code.'</span></td>';
+    print '<td>'.$suggestedSalary.'</td>';
+    print '<td>';
+    foreach ($lines as $line) {
+        $typeClass = ($line['type'] == 'gain') ? 'badge badge-status4' : (($line['type'] == 'tier') ? 'badge badge-status8' : 'badge');
+        print '<span class="'.$typeClass.'" style="margin-right:4px;">'.$line['label'].'</span>';
+    }
+    print '</td>';
+    print '</tr>';
+}
+
+print '</table>';
+
+print '<br>';
+print info_admin($langs->trans("ProfilesAreAppliedWhenCreatingPayslip"));
+
+// ──────────────────────────────────────────
+// AVANTAGES EN NATURE CONFIGURATION
+// ──────────────────────────────────────────
+print load_fiche_titre($langs->trans("AvantageNature"), '', '');
+
+$avantagesNature = [
+    'AVANTAGE_NATURE_VOITURE'      => $langs->trans("AvantageNatureVoiture"),
+    'AVANTAGE_NATURE_LOGEMENT'     => $langs->trans("AvantageNatureLogement"),
+    'AVANTAGE_NATURE_ALIMENTATION' => $langs->trans("AvantageNatureAlimentation"),
+    'AVANTAGE_NATURE_EAU_ELEC'     => $langs->trans("AvantageNatureEauElec"),
+    'AVANTAGE_NATURE_SCOLARITE'    => $langs->trans("AvantageNatureScolarite"),
+    'AVANTAGE_NATURE_HABILLEMENT'  => $langs->trans("AvantageNatureHabillement"),
+];
+
+print '<table class="noborder centpercent">';
+print '<tr class="liste_titre">';
+print '<td>'.$langs->trans("AvantageNature").'</td>';
+print '<td>'.$langs->trans("Amount").' (FCFA)</td>';
+print '<td>'.$langs->trans("Account").'</td>';
+print '</tr>';
+
+foreach ($avantagesNature as $code => $label) {
+    $amount = getDolGlobalInt('CI_PAIE_'.strtoupper($code).'_AMOUNT', 0);
+    $account = getDolGlobalString('CI_PAIE_'.strtoupper($code).'_ACCOUNT', '6478');
+
+    print '<tr class="oddeven">';
+    print '<td>'.$label.'</td>';
+    print '<td>'.price($amount, 0, '', 1, -1, -1, 'XOF').'</td>';
+    print '<td>'.$account.'</td>';
+    print '</tr>';
+}
+
+print '</table>';
+
 // End of page
 llxFooter();
 $db->close();

@@ -33,8 +33,9 @@ if (!function_exists('price2num')) {
 }
 
 // Load classes to test
-require_once DOL_DOCUMENT_ROOT . '/custom/pharmacie_paie/class/pharmapaiefiche.class.php';
-require_once DOL_DOCUMENT_ROOT . '/custom/pharmacie_paie/class/pharmapaieficheline.class.php';
-require_once DOL_DOCUMENT_ROOT . '/custom/pharmacie_paie/class/pharmapaiebdc.class.php';
-require_once DOL_DOCUMENT_ROOT . '/custom/pharmacie_paie/class/pharmapaieannualits.class.php';
-require_once DOL_DOCUMENT_ROOT . '/custom/pharmacie_paie/class/pharmapaieitscalculator.class.php';
+require_once DOL_DOCUMENT_ROOT . '/custom/ci_paie/class/cipaiefiche.class.php';
+require_once DOL_DOCUMENT_ROOT . '/custom/ci_paie/class/cipaieficheline.class.php';
+require_once DOL_DOCUMENT_ROOT . '/custom/ci_paie/class/cipaiebdc.class.php';
+require_once DOL_DOCUMENT_ROOT . '/custom/ci_paie/class/cipaieannualits.class.php';
+require_once DOL_DOCUMENT_ROOT . '/custom/ci_paie/class/cipaieitscalculator.class.php';
+require_once DOL_DOCUMENT_ROOT . '/custom/ci_paie/class/cipaieprofiles.class.php';
