@@ -1,0 +1,90 @@
+ModulePharmaciePaieName = Pharmacie Paie
+ModulePharmaciePaieDesc = Gestion de la paie pour la Cote d'Ivoire (CNPS, ITS, CMU)
+ModulePharmaciePaieDescriptionLong = Module de gestion de la paie conforme a la legislation ivoirienne avec gestion des fiches de paie, declarations CNPS (BDC) et ITS annuel.
+
+PharmaciePaie = Pharmacie Paie
+FichesDePaie = Fiches de paie
+BdcCnps = BDC CNPS
+ItsAnnuel = ITS Annuel
+
+ConfigPage = Configuration Pharmacie Paie
+Setup = Parametres
+CnpsSetup = Parametres CNPS
+ItsSetup = Parametres ITS
+CmuSetup = Parametres CMU
+
+CnpsEmployeeRate = Taux CNPS employe (%)
+CnpsEmployerRateMin = Taux CNPS employeur minimum (%)
+CnpsEmployerRateMax = Taux CNPS employeur maximum (%)
+CmuAmount = Montant CMU (FCFA)
+CmuEmployerShare = Part employeur CMU (%)
+
+FichePaie = Fiche de paie
+FichePaies = Fiches de paie
+NewFichePaie = Nouvelle fiche de paie
+ModifyFichePaie = Modifier fiche de paie
+ValidateFichePaie = Valider fiche de paie
+PayFichePaie = Marquer comme payee
+
+Ref = Reference
+Employee = Employe
+Month = Mois
+Year = Annee
+DateDebut = Date debut
+DateFin = Date fin
+SalaireBase = Salaire de base
+TotalBrut = Total brut
+TotalCotisationEmployee = Total cotisations employe
+TotalCotisationEmployer = Total cotisations employeur
+ItsBase = Base ITS
+ItsAmount = Montant ITS
+CmuAmountLine = Montant CMU
+CmuEmployer = Part employeur CMU
+NetAPayer = Net a payer
+DatePaiement = Date de paiement
+
+StatusDraft = Brouillon
+StatusValidated = Validee
+StatusPaid = Payee
+
+BdcCnpsTitle = Bordereau de Declaration des Cotisations CNPS
+BdcCnpsList = Liste des BDC CNPS
+NewBdcCnps = Nouveau BDC CNPS
+TotalWages = Total salaires
+TotalCnpsEmployee = Total CNPS employe
+TotalCnpsEmployer = Total CNPS employeur
+TotalCmu = Total CMU
+NumberEmployees = Nombre d'employes
+XmlFile = Fichier XML
+DateDeclaration = Date de declaration
+
+ItsAnnualTitle = Declaration annuelle ITS
+ItsAnnualList = Liste des declarations ITS
+NewItsAnnual = Nouvelle declaration ITS
+TotalSalaries = Total salaries
+TotalIts = Total ITS
+TotalEmployeesIts = Nombre d'employes
+
+ItsBracket = Tranche ITS
+ItsBrackets = Tranches ITS
+BracketFrom = De
+BracketTo = A
+Rate = Taux (%)
+
+CalculateBrut = Calculer brut
+CalculateCnps = Calculer CNPS
+CalculateIts = Calculer ITS
+CalculateCmu = Calculer CMU
+CalculateNet = Calculer net
+GenerateBulletin = Generer bulletin PDF
+GenerateXmlCnps = Generer XML CNPS
+GenerateXmlDgi = Generer XML DGI
+
+ConfirmValidateFiche = Etes-vous sur de vouloir valider cette fiche de paie ?
+ConfirmPayFiche = Etes-vous sur de vouloir marquer cette fiche comme payee ?
+ErrorCalculatingBrut = Erreur lors du calcul du brut
+ErrorCalculatingCnps = Erreur lors du calcul de la CNPS
+ErrorCalculatingIts = Erreur lors du calcul de l'ITS
+ErrorCalculatingCmu = Erreur lors du calcul de la CMU
+ErrorGeneratingBulletin = Erreur lors de la generation du bulletin
+ErrorGeneratingXml = Erreur lors de la generation du XML
